@@ -200,6 +200,7 @@ hl.window_rule({
 bind(mod .. " + E",         run("mail window"),              "Email — show or hide it over your work")
 bind(mod .. " + SHIFT + E", run("mail pane"),                "Email — as a tile on this workspace")
 bind(mod .. " + O",         run("tiller-window"),            "Tiller — journal, notes and goals over your work")
+bind(mod .. " + SHIFT + O", run("tiller-window pane"),       "Tiller — as a tile on this workspace")
 bind(mod .. " + M",         run("music window"),             "Music — search and play, over your work")
 bind(mod .. " + SHIFT + M", run("music pane"),               "Music — as a tile on this workspace")
 bind(mod .. " + N",         run("news window"),              "News reader")

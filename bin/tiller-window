@@ -32,6 +32,41 @@ shown() {
 
 focus() { hyprctl dispatch "hl.dsp.focus({ window = \"class:^($APPID)$\" })" >/dev/null 2>&1 || true; }
 
+# The window's address, empty until foot has mapped it; ensure only waits
+# for the process, so callers that need the window poll briefly.
+addr() { hyprctl clients -j 2>/dev/null | jq -r --arg c "$APPID" 'first(.[] | select(.class == $c)) | .address // empty'; }
+wait_addr() {
+    local a
+    for _ in $(seq 1 40); do
+        a=$(addr); [ -n "$a" ] && { echo "$a"; return 0; }
+        sleep 0.25
+    done
+    return 1
+}
+ws_of() { hyprctl clients -j 2>/dev/null | jq -r --arg a "$1" '.[] | select(.address == $a) | .workspace.name'; }
+
+# The scratchpad size is per host (tiller_size in hosts/<name>/hyprland.lua);
+# read it from there so a parked window matches the one the rule opened.
+size() {
+    local f="${XDG_CONFIG_HOME:-$HOME/.config}/hypr/host.lua" wh
+    wh=$(sed -nE 's/.*tiller_size[[:space:]]*=[[:space:]]*\{[[:space:]]*([0-9]+)[[:space:]]*,[[:space:]]*([0-9]+).*/\1 \2/p' "$f" 2>/dev/null | tail -1)
+    echo "${wh:-1300 850}"
+}
+
+# Put the window back on the scratchpad as the window rule first placed it.
+# Needed after `pane` has pulled it out: the rule only runs when a window
+# opens, so moving it back by hand has to redo the float and size as well.
+park() {
+    local a=$1 w h mw mh
+    [ "$(ws_of "$a")" = "special:tiller" ] && return 0
+    read -r w h < <(size)
+    hyprctl dispatch "hl.dsp.window.move({ window = \"address:$a\", workspace = \"special:tiller\", follow = false })" >/dev/null 2>&1 || true
+    hyprctl dispatch "hl.dsp.window.float({ window = \"address:$a\", action = \"enable\" })" >/dev/null 2>&1 || true
+    hyprctl dispatch "hl.dsp.window.resize({ window = \"address:$a\", x = $w, y = $h, relative = false })" >/dev/null 2>&1 || true
+    read -r mw mh < <(hyprctl monitors -j | jq -r 'first(.[] | select(.focused)) | "\(.width/.scale|floor) \(.height/.scale|floor)"')
+    hyprctl dispatch "hl.dsp.window.move({ window = \"address:$a\", x = $(( (mw-w)/2 )), y = $(( (mh-h)/2 )), relative = false })" >/dev/null 2>&1 || true
+}
+
 case "${1:-window}" in
     ensure) ensure ;;
 
@@ -41,6 +76,7 @@ case "${1:-window}" in
     window)
         ensure
         if command -v hyprctl >/dev/null; then
+            a=$(wait_addr || true); [ -n "$a" ] && park "$a"
             hyprctl dispatch 'hl.dsp.workspace.toggle_special("tiller")' >/dev/null 2>&1 || true
             shown && focus
         fi
@@ -50,9 +86,26 @@ case "${1:-window}" in
     show)
         ensure
         if command -v hyprctl >/dev/null; then
+            a=$(wait_addr || true); [ -n "$a" ] && park "$a"
             shown || hyprctl dispatch 'hl.dsp.workspace.toggle_special("tiller")' >/dev/null 2>&1 || true
             focus
         fi
+        ;;
+
+    # tiller as an ordinary tile on the current workspace, beside whatever
+    # you are working on. Super+O puts it back on the scratchpad; this is
+    # Super+Shift+O. Already a tile somewhere: go to it.
+    pane)
+        ensure
+        command -v hyprctl >/dev/null || exit 0
+        a=$(wait_addr) || { echo "tiller-window: no tiller window" >&2; exit 1; }
+        if [ "$(ws_of "$a")" = "special:tiller" ]; then
+            shown && hyprctl dispatch 'hl.dsp.workspace.toggle_special("tiller")' >/dev/null 2>&1
+            ws=$(hyprctl activeworkspace -j | jq -r .id)
+            hyprctl dispatch "hl.dsp.window.move({ window = \"address:$a\", workspace = \"$ws\", follow = false })" >/dev/null 2>&1 || true
+            hyprctl dispatch "hl.dsp.window.float({ window = \"address:$a\", action = \"disable\" })" >/dev/null 2>&1 || true
+        fi
+        hyprctl dispatch "hl.dsp.focus({ window = \"address:$a\" })" >/dev/null 2>&1 || true
         ;;
 
     *)
@@ -60,6 +113,7 @@ case "${1:-window}" in
 usage: tiller-window [command]
 
   window   show/hide tiller over your work (default)
+  pane     pull it onto this workspace as an ordinary tile (Super+O puts it back)
   show     bring it into view (never hides)
   ensure   start it if it is not running
 USAGE
