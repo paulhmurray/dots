@@ -1,7 +1,8 @@
-# Paul's own apps: built in their own private repos, published as GitHub
-# releases, installed and kept current by `dots apps` (run by every
-# `dots sync` and by install.sh). Never put a build in this repo: it is public,
-# and a bundle can carry things like an OAuth client.
+# Paul's own apps: built in their own repos, published as GitHub releases (or,
+# for Go, straight from the default branch), installed and kept current by
+# `dots apps` (run by every `dots sync` and by install.sh). Never put a build
+# in this repo: it is public, and a bundle can carry things like an OAuth
+# client.
 #
 # One app per line, whitespace-separated:
 #
@@ -10,7 +11,13 @@
 # kind     flatpak: the release asset is a Flatpak bundle, installed --user.
 #          bundle: the asset is a .tar.gz of directories, each of which
 #          replaces ~/.local/share/<dir>, plus bin/, copied to ~/.local/bin.
-# id       flatpak: the Flatpak application id. bundle: the command in bin/,
+#          dir: the asset is a .tar.gz of one app's own tree (a Flutter
+#          bundle, say), unpacked as ~/.local/share/<id> with <id>/<id> its
+#          executable, linked into ~/.local/bin; data/<id>.png becomes its icon.
+#          go: no release. asset is the package path; `go install` builds the
+#          default branch's latest commit into ~/go/bin. The "tag" recorded is
+#          that commit's first 12 characters.
+# id       flatpak: the Flatpak application id. bundle, dir, go: the command,
 #          which is also the process name. Used to find what is installed and
 #          whether the running copy is older than it.
 # restart  the rest of the line: the command that restarts the app onto a new
@@ -22,3 +29,5 @@
 
 relay  flatpak  paulhmurray/relay  relay.flatpak  app.relay.Relay  flatpak kill app.relay.Relay && mail
 cadence  bundle   paulhmurray/cadence  cadence.tar.gz  cadence          pkill -x cadence; sleep 1; music ensure
+keel     dir      paulhmurray/keel     keel-linux.tar.gz  keel          quit Keel and open it again
+tiller   go       paulhmurray/tiller   github.com/paulhmurray/tiller/cmd/tiller  tiller  quit tiller (q) and reopen it (Super+O)

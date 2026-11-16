@@ -163,6 +163,8 @@ dots_app_present() {
     case "$1" in
         flatpak) flatpak info --user "$2" >/dev/null 2>&1 ;;
         bundle)  [ -x "$HOME/.local/bin/$2" ] ;;
+        dir)     [ -x "$HOME/.local/share/$2/$2" ] ;;
+        go)      [ -x "${GOPATH:-$HOME/go}/bin/$2" ] ;;
         *)       return 1 ;;
     esac
 }
@@ -198,7 +200,7 @@ dots_app_updates() {
 dots_app_restart() {
     local name kind repo asset id _ running installed
     while read -r name kind repo asset id _; do
-        if [ "$kind" = bundle ]; then
+        if [ "$kind" != flatpak ]; then
             # A bundle is replaced on disk, so a copy still running from the
             # old one runs a deleted executable.
             local pid

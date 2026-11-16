@@ -1,0 +1,8 @@
+[Desktop Entry]
+Name=Keel
+Comment=Local-first TPM command centre
+Exec=keel
+Icon=keel
+Type=Application
+Categories=Office;ProjectManagement;
+StartupWMClass=keel

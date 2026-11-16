@@ -5,7 +5,7 @@
 # with its own app-id — that is what the Hyprland rule matches on, rather than
 # catching every terminal you have open. Quitting tiller (q) closes the window;
 # the next toggle starts a fresh one. The binary itself comes from
-# scripts/tiller.sh.
+# `dots apps` (apps/list).
 set -euo pipefail
 
 APPID=dots-tiller
@@ -14,7 +14,7 @@ running() { pgrep -f "^foot --app-id=$APPID" >/dev/null 2>&1; }
 
 ensure() {
     running && return 0
-    command -v tiller >/dev/null || { notify-send "tiller" "not installed: run ~/dots/scripts/tiller.sh" 2>/dev/null; return 1; }
+    command -v tiller >/dev/null || { notify-send "tiller" "not installed: run dots apps" 2>/dev/null; return 1; }
     setsid foot --app-id="$APPID" -e tiller >/dev/null 2>&1 &
     for _ in $(seq 1 30); do
         sleep 0.2

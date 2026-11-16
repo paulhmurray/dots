@@ -175,8 +175,12 @@ apps_fetch_latest() {
         err="no GitHub token for your app repos (dots apps)"
     else
         while read -r name kind repo asset id _; do
-            if tag=$(dots_gh release view --repo "$repo" --json tagName -q .tagName 2>/dev/null) \
-               && [ -n "$tag" ]; then
+            if [ "$kind" = go ]; then
+                tag=$(dots_gh api "repos/$repo/commits/HEAD" -q '.sha[0:12]' 2>/dev/null) || tag=""
+            else
+                tag=$(dots_gh release view --repo "$repo" --json tagName -q .tagName 2>/dev/null) || tag=""
+            fi
+            if [ -n "$tag" ]; then
                 out+="$name $tag"$'\n'
             else
                 err="could not read releases of $repo (offline, or the token cannot see it)"
@@ -231,6 +235,39 @@ apps_install_bundle() {
     rm -rf "$tmp"
 }
 
+# One app's own tree (keel-linux.tar.gz: the executable, lib/, data/) as
+# ~/.local/share/<id>. Unpacked and checked beside the old copy first, so a bad
+# download leaves the installed one alone.
+apps_install_dir() {
+    local name="$1" repo="$2" asset="$3" id="$5" tmp share="$HOME/.local/share"
+    tmp=$(mktemp -d "${XDG_RUNTIME_DIR:-/tmp}/dots-apps.XXXXXX") || return 1
+    if ! dots_gh release download --repo "$repo" --pattern "$asset" --dir "$tmp" --clobber \
+       || ! mkdir "$tmp/x" || ! tar -C "$tmp/x" -xzf "$tmp/$asset" \
+       || [ ! -x "$tmp/x/$id" ]; then
+        rm -rf "$tmp"; return 1
+    fi
+    mkdir -p "$share" "$HOME/.local/bin" "$share/icons"
+    rm -rf "$share/$id.new" && cp -r "$tmp/x" "$share/$id.new" \
+        && rm -rf "$share/$id" && mv "$share/$id.new" "$share/$id" \
+        || { rm -rf "$tmp"; return 1; }
+    rm -rf "$tmp"
+    ln -sfn "$share/$id/$id" "$HOME/.local/bin/$id"
+    # Unthemed icons are looked up directly in ~/.local/share/icons, which is
+    # what lets the desktop entry say Icon=<id>.
+    [ -f "$share/$id/data/$id.png" ] && cp "$share/$id/data/$id.png" "$share/icons/$id.png"
+    return 0
+}
+
+# Built from source at the exact commit just checked, not @latest, so what is
+# recorded is what was built. GOPRIVATE skips the module proxy, which can lag a
+# push by many minutes.
+apps_install_go() {
+    local asset="$3" tag="$4"
+    command -v go >/dev/null || { echo "    go is not installed" >&2; return 1; }
+    GOPRIVATE=github.com/paulhmurray GOBIN="${GOPATH:-$HOME/go}/bin" \
+        go install "$asset@$tag"
+}
+
 cmd_apps() {
     case "${1:-}" in
         token)
@@ -259,7 +296,7 @@ cmd_apps() {
         latest=$(awk -v n="$name" '$1 == n { print $2 }' "$DOTS_CACHE/apps-latest")
         have=$(dots_app_installed_tag "$name")
         case "$kind" in
-            flatpak|bundle) ;;
+            flatpak|bundle|dir|go) ;;
             *) echo "    $name: unknown kind '$kind' in apps/list — skipped" >&2
                failed=1; continue ;;
         esac
@@ -267,7 +304,7 @@ cmd_apps() {
             echo "    $name  $latest"
             continue
         fi
-        if "apps_install_$kind" "$name" "$repo" "$asset"; then
+        if "apps_install_$kind" "$name" "$repo" "$asset" "$latest" "$id"; then
             printf '%s\n' "$latest" > "$DOTS_APPS_STATE/$name"
             echo "    $name  ${have:-new} → $latest"
         else

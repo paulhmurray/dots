@@ -58,11 +58,13 @@ create the credential file.
 
 ## Your own apps
 
-Apps you build yourself — Relay and Cadence — are part of the machine,
-not separate installs. Each is one line in `apps/list`: its private repo, the
-release asset, and how to install it (a Flatpak, or for Cadence a plain
-bundle tarball unpacked into ~/.local). `dots apps` reads each repo's latest
-GitHub release, compares it with the tag recorded in
+Apps you build yourself — Relay, Cadence, Keel and tiller — are part of the
+machine, not separate installs. Each is one line in `apps/list`: its repo, the
+release asset, and how to install it (a Flatpak for Relay, a bundle tarball
+unpacked into ~/.local for Cadence, Keel's own Linux tarball as
+~/.local/share/keel, and for tiller a `go install` of the latest commit, since
+it publishes no releases). `dots apps` reads each repo's latest
+GitHub release (or tiller's latest commit), compares it with the tag recorded in
 `~/.local/state/dots/apps/`, and downloads and installs only what is newer or
 missing. Every `dots sync` runs it, whether or not any dots file changed — a
 new release changes nothing in this repo — and so does `install.sh`.
