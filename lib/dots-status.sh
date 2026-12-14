@@ -127,12 +127,20 @@ dots_behind_ahead() {
 # drops nothing, because git does not care why a file is modified. Using the
 # first for the second means sync hits a raw git error on exactly the files it
 # claimed to have handled.
+#
+# Untracked files differ the same way. They never block a fast-forward, so
+# dots_dirty_all leaves them out; but a new file nobody committed never reaches
+# the other machine, and with nothing lighting the bar it stays local forever
+# (an nvim plugin/ file did, for a week). So dots_dirty counts them. Generated
+# per-machine files are in .gitignore and stay quiet.
 dots_dirty_all() {
     git -C "$DOTS" status --porcelain --untracked-files=no 2>/dev/null | cut -c4-
 }
 
 dots_dirty() {
-    dots_dirty_all | while read -r f; do
+    { dots_dirty_all
+      git -C "$DOTS" ls-files --others --exclude-standard 2>/dev/null
+    } | while read -r f; do
         for skip in "${DOTS_SELF_WRITING[@]}"; do
             [ "$f" = "$skip" ] && continue 2
         done
