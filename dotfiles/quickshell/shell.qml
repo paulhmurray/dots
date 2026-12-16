@@ -20,4 +20,10 @@ ShellRoot {
         function toggle(): void { Pomodoro.toggle(); }
         function reset(): void { Pomodoro.reset(); }
     }
+
+    IpcHandler {
+        target: "reading"
+        function toggle(): void { Reading.toggle(); }
+        function status(): string { return Reading.on ? "on" : "off"; }
+    }
 }

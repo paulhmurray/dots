@@ -126,6 +126,32 @@ PanelWindow {
                     anchors.right: parent.right
                     anchors.verticalCenter: parent.verticalCenter
                     spacing: 8
+
+                    // Filled while on. Leaves the Dashboard open so you see
+                    // it take; the bar carries the icon once it is closed.
+                    Rectangle {
+                        width: readingLabel.implicitWidth + 24
+                        height: 36
+                        radius: 8
+                        color: Reading.on ? Colours.accent : Colours.surface
+                        border.width: 1
+                        border.color: readingHover.containsMouse ? Colours.accent : "transparent"
+                        Txt {
+                            id: readingLabel
+                            anchors.centerIn: parent
+                            text: "󰂽  I'm reading"
+                            color: Reading.on ? Colours.bg : Colours.fg
+                            font.bold: Reading.on
+                        }
+                        MouseArea {
+                            id: readingHover
+                            anchors.fill: parent
+                            hoverEnabled: true
+                            cursorShape: Qt.PointingHandCursor
+                            onClicked: Reading.toggle()
+                        }
+                    }
+
                     Repeater {
                         model: [
                             ["󰌾", "hyprlock"],

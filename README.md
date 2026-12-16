@@ -115,6 +115,16 @@ Hyprland ships three wallpapers in `/usr/share/hypr/`. They are copied into the
 shared folder rather than read from there, so a Hyprland upgrade cannot replace
 or remove them, and Syncthing carries them to the other machine.
 
+## Reading
+
+hypridle locks after 5 minutes without input and turns the screen off after 10,
+which is wrong when you are reading. **I'm reading** at the top of the Dashboard
+(`Super+D`) holds both off until you click it again. A book icon sits in the bar
+while it is on; clicking that turns it off too. Locking or suspending by hand
+still works, and a new session always starts with it off.
+
+`qs ipc call reading toggle` does the same from a script or keybinding.
+
 ## News
 
 `Super+N` opens newsboat on its own scratchpad; the Dashboard carries the

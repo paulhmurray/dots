@@ -1,4 +1,5 @@
 import Quickshell
+import Quickshell.Wayland
 import Quickshell.Widgets
 import Quickshell.Hyprland
 import Quickshell.Services.UPower
@@ -13,6 +14,9 @@ PanelWindow {
     anchors { top: true; left: true; bottom: true }
     implicitWidth: 44
     color: Colours.bg
+
+    // Holds off hypridle's lock and screen-off; see Reading.qml.
+    IdleInhibitor { window: bar; enabled: Reading.on }
 
     PwObjectTracker { objects: [Pipewire.defaultAudioSink] }
     SystemClock { id: clock; precision: SystemClock.Minutes }
@@ -231,6 +235,15 @@ PanelWindow {
         anchors.bottomMargin: 12
         anchors.horizontalCenter: parent.horizontalCenter
         spacing: 14
+
+        // Only there while it is on: a machine that will not lock itself
+        // should say so, and this is the quick way to turn it off.
+        Hover {
+            visible: Reading.on
+            label: "Reading: screen stays on, no auto-lock\n\nclick: turn off"
+            onClicked: Reading.toggle()
+            Icon { text: "󰂽"; color: Colours.accent }
+        }
 
         // Two deliberately different things. The dot is a notifier: it appears
         // only when this machine differs from the repo. The arrow below is a
