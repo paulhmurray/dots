@@ -35,7 +35,7 @@ hl.config({
         kb_layout  = "us",
         kb_options = "ctrl:nocaps",
         touchpad   = { natural_scroll = true },
-        -- The scratchpads (tiller, mail, music, news) are floating windows on
+        -- The scratchpads (tiller, mail, music, news, photos) are floating windows on
         -- special workspaces. Without this, a special workspace that holds
         -- only floating windows swallows focus, so you cannot scroll or click
         -- a browser showing underneath tiller. With it, focus follows the
@@ -197,12 +197,25 @@ hl.window_rule({
     size  = tiller_size,
 })
 
+-- loupe, the photo library. Not started at login: it has nothing to do until
+-- you look at it.
+hl.window_rule({
+    name  = "photos-home",
+    match = { class = [[^(app\.loupe\.Loupe)$]] },
+    workspace = "special:photos silent",
+    float = true,
+    size  = { 1400, 900 },
+    suppress_event = "maximize",
+})
+
 bind(mod .. " + E",         run("mail window"),              "Email — show or hide it over your work")
 bind(mod .. " + SHIFT + E", run("mail pane"),                "Email — as a tile on this workspace")
 bind(mod .. " + O",         run("tiller-window"),            "Tiller — journal, notes and goals over your work")
 bind(mod .. " + SHIFT + O", run("tiller-window pane"),       "Tiller — as a tile on this workspace")
 bind(mod .. " + M",         run("music window"),             "Music — search and play, over your work")
 bind(mod .. " + SHIFT + M", run("music pane"),               "Music — as a tile on this workspace")
+bind(mod .. " + I",         run("photos window"),            "Photos — show or hide them over your work")
+bind(mod .. " + SHIFT + I", run("photos pane"),              "Photos — as a tile on this workspace")
 bind(mod .. " + N",         run("news window"),              "News reader")
 bind(mod .. " + SHIFT + N", run("music next"),               "Skip to the next track")
 bind(mod .. " + SHIFT + P", run("music toggle"),             "Play or pause the music")

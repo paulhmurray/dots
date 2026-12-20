@@ -1,0 +1,12 @@
+[Desktop Entry]
+Type=Application
+Name=Loupe
+GenericName=Photos
+Comment=Photo library on the scratchpad — Super+I toggles it
+Exec=photos show
+Icon=image-x-generic
+Terminal=false
+Categories=Graphics;Photography;Viewer;
+Keywords=gallery;pictures;images;videos;screenshots;
+StartupWMClass=app.loupe.Loupe
+StartupNotify=false

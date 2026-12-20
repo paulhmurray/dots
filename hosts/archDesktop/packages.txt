@@ -3,3 +3,4 @@ ddcutil wl-clip-persist
 solaar
 flatpak-builder
 ollama-cuda
+ifuse usbmuxd libimobiledevice libvips

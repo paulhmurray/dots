@@ -1,0 +1,100 @@
+#!/usr/bin/env bash
+# Photos: loupe's viewer on its own scratchpad (special:photos), same shape as
+# bin/music for Cadence. Super+I shows or hides it over your work, Super+Shift+I
+# pulls it onto this workspace as a tile.
+#
+# Not called `loupe`: that is the command this runs (~/Projects/loupe,
+# `make install`), and a link of the same name in ~/.local/bin would replace it.
+# Always through `loupe view`, which tells the viewer where the library is.
+set -euo pipefail
+
+CLASS=app.loupe.Loupe
+W=1400 H=900
+
+# The window is the test for "running", not the process: an import is also a
+# process called loupe.
+addr() { hyprctl clients -j 2>/dev/null | jq -r --arg c "$CLASS" 'first(.[] | select(.class == $c)) | .address // empty'; }
+wait_addr() {
+    local a
+    for _ in $(seq 1 40); do
+        a=$(addr); [ -n "$a" ] && { echo "$a"; return 0; }
+        sleep 0.25
+    done
+    return 1
+}
+ws_of() { hyprctl clients -j 2>/dev/null | jq -r --arg a "$1" '.[] | select(.address == $a) | .workspace.name'; }
+shown() { [ "$(hyprctl monitors -j 2>/dev/null | jq -r 'first(.[] | select(.focused)) | .specialWorkspace.name // ""')" = "special:photos" ]; }
+toggle() { hyprctl dispatch 'hl.dsp.workspace.toggle_special("photos")' >/dev/null 2>&1 || true; }
+focus() { hyprctl dispatch "hl.dsp.focus({ window = \"address:$1\" })" >/dev/null 2>&1 || true; }
+
+fail() { echo "photos: $1" >&2; notify-send "Photos" "$1" 2>/dev/null || true; exit 1; }
+
+# Start the viewer if it has no window yet. The lock stops a second keypress
+# during start-up from opening a second one. The viewer must not inherit it
+# (9>&-), or it would hold the lock for as long as it is open.
+ensure() {
+    [ -n "$(addr)" ] && return 0
+    command -v loupe >/dev/null || fail "loupe is not installed on this machine"
+    exec 9>"${XDG_RUNTIME_DIR:-/tmp}/dots-photos.lock"
+    flock -n 9 || exit 0
+    setsid loupe view >/dev/null 2>&1 9>&- &
+    wait_addr >/dev/null || fail "loupe did not start (run 'loupe view' to see why)"
+    exec 9>&-
+}
+
+# Back onto the scratchpad the way the window rule first placed it (after
+# `pane` pulled it out: the rule only runs when a window opens).
+park() {
+    local a=$1 mw mh
+    [ "$(ws_of "$a")" = "special:photos" ] && return 0
+    hyprctl dispatch "hl.dsp.window.move({ window = \"address:$a\", workspace = \"special:photos\", follow = false })" >/dev/null 2>&1 || true
+    hyprctl dispatch "hl.dsp.window.float({ window = \"address:$a\", action = \"enable\" })" >/dev/null 2>&1 || true
+    hyprctl dispatch "hl.dsp.window.resize({ window = \"address:$a\", x = $W, y = $H, relative = false })" >/dev/null 2>&1 || true
+    read -r mw mh < <(hyprctl monitors -j | jq -r 'first(.[] | select(.focused)) | "\(.width/.scale|floor) \(.height/.scale|floor)"')
+    hyprctl dispatch "hl.dsp.window.move({ window = \"address:$a\", x = $(( (mw-W)/2 )), y = $(( (mh-H)/2 )), relative = false })" >/dev/null 2>&1 || true
+}
+
+case "${1:-window}" in
+    ensure) ensure ;;
+
+    window)
+        ensure
+        a=$(wait_addr) || fail "no loupe window"
+        park "$a"
+        toggle
+        if shown; then focus "$a"; fi
+        ;;
+
+    # Always into view, never hidden: the launcher entry uses this.
+    show)
+        ensure
+        a=$(wait_addr) || fail "no loupe window"
+        park "$a"
+        shown || toggle
+        focus "$a"
+        ;;
+
+    # An ordinary tile on this workspace. Already a tile somewhere: go to it.
+    pane)
+        ensure
+        a=$(wait_addr) || fail "no loupe window"
+        if [ "$(ws_of "$a")" = "special:photos" ]; then
+            if shown; then toggle; fi
+            ws=$(hyprctl activeworkspace -j | jq -r .id)
+            hyprctl dispatch "hl.dsp.window.move({ window = \"address:$a\", workspace = \"$ws\", follow = false })" >/dev/null 2>&1 || true
+            hyprctl dispatch "hl.dsp.window.float({ window = \"address:$a\", action = \"disable\" })" >/dev/null 2>&1 || true
+        fi
+        focus "$a"
+        ;;
+
+    *)
+        cat <<'USAGE'
+usage: photos [command]
+
+  window   show/hide loupe over your work (default, Super+I)
+  pane     loupe as a tile on this workspace (Super+Shift+I)
+  show     bring loupe into view (never hides) — the launcher uses this
+  ensure   start loupe if it is not running
+USAGE
+        exit 2 ;;
+esac

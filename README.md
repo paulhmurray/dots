@@ -189,6 +189,14 @@ alone: a confidently wrong cover is worse than none.
 Cadence uses those `folder.jpg` files directly, and falls back to art embedded
 in the files (fetched once through MPD and cached in `~/.cache/cadence/art`).
 
+## Photos
+
+`Super+I` shows or hides loupe over your work, `Super+Shift+I` makes it a tile
+on this workspace. It is built from `~/Projects/loupe` (`make install`) and is
+not in `apps/list`: the library is on the desktop's `/data`, so only the desktop
+has it. Elsewhere the key says it is not installed. `bin/photos` is the shell
+side; `loupe` itself is the command (`loupe phone` imports from the iPhone).
+
 ## Layout
 
 - `packages/`  pacman lists (desktop, system, dev) and `aur.txt`
