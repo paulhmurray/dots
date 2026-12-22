@@ -31,3 +31,4 @@ relay  flatpak  paulhmurray/relay  relay.flatpak  app.relay.Relay  flatpak kill 
 cadence  bundle   paulhmurray/cadence  cadence.tar.gz  cadence          pkill -x cadence; sleep 1; music ensure
 keel     dir      paulhmurray/keel     keel-linux.tar.gz  keel          quit Keel and open it again
 tiller   go       paulhmurray/tiller   github.com/paulhmurray/tiller/cmd/tiller  tiller  quit tiller (q) and reopen it (Super+O)
+loupe    bundle   paulhmurray/loupe    loupe.tar.gz   loupe            quit loupe and open it again (Super+I)

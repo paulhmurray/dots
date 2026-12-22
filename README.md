@@ -58,7 +58,7 @@ create the credential file.
 
 ## Your own apps
 
-Apps you build yourself — Relay, Cadence, Keel and tiller — are part of the
+Apps you build yourself — Relay, Cadence, Keel, tiller and loupe — are part of the
 machine, not separate installs. Each is one line in `apps/list`: its repo, the
 release asset, and how to install it (a Flatpak for Relay, a bundle tarball
 unpacked into ~/.local for Cadence, Keel's own Linux tarball as
@@ -192,10 +192,15 @@ in the files (fetched once through MPD and cached in `~/.cache/cadence/art`).
 ## Photos
 
 `Super+I` shows or hides loupe over your work, `Super+Shift+I` makes it a tile
-on this workspace. It is built from `~/Projects/loupe` (`make install`) and is
-not in `apps/list`: the library is on the desktop's `/data`, so only the desktop
-has it. Elsewhere the key says it is not installed. `bin/photos` is the shell
-side; `loupe` itself is the command (`loupe phone` imports from the iPhone).
+on this workspace. `bin/photos` is the shell side; `loupe` itself is the
+command (`loupe phone` imports from the iPhone). `dots apps` installs it from
+its private repo's releases like the other apps.
+
+The library is on the desktop's `/data`. Other machines get a viewing copy:
+the Syncthing folder "Photos" (send-only from the desktop's
+`/data/photos/cache`), accepted as `~/Photos`. It holds thumbnails and a
+preview of everything, about 2 GB, so the whole library browses anywhere;
+videos play only on the desktop.
 
 ## Layout
 
