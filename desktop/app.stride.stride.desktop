@@ -1,0 +1,12 @@
+[Desktop Entry]
+Type=Application
+Name=Stride
+GenericName=Training
+Comment=Workouts from Apple Health, synced from the iPhone over USB
+Exec=stride view
+Icon=utilities-system-monitor
+Terminal=false
+Categories=Utility;
+Keywords=workout;run;running;fitness;health;heart;sync;iphone;
+StartupWMClass=app.stride.stride
+StartupNotify=false
