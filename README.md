@@ -58,7 +58,7 @@ create the credential file.
 
 ## Your own apps
 
-Apps you build yourself — Relay, Cadence, Keel, tiller and loupe — are part of the
+Apps you build yourself — Relay, Cadence, Keel, tiller, loupe and Stride — are part of the
 machine, not separate installs. Each is one line in `apps/list`: its repo, the
 release asset, and how to install it (a Flatpak for Relay, a bundle tarball
 unpacked into ~/.local for Cadence, Keel's own Linux tarball as
@@ -201,6 +201,26 @@ the Syncthing folder "Photos" (send-only from the desktop's
 `/data/photos/cache`), accepted as `~/Photos`. It holds thumbnails and a
 preview of everything, about 2 GB, so the whole library browses anywhere;
 videos play only on the desktop.
+
+## Training
+
+Stride (the launcher entry; `stride view` from a terminal) shows workouts
+from Apple Health. Plug in the iPhone, unlock it, press Sync: it makes an
+encrypted backup over USB, decrypts the Health database and imports it. It
+works the same on every machine. Each one keeps its own backup and
+`stride.db` (`/data/athlete` where that exists, else `~/.local/share/stride`),
+and each import rebuilds from the phone's whole Health history, so a run
+synced on the laptop reaches the desktop at its next sync and nothing needs
+merging. `dots apps` installs it from its private repo's releases.
+
+Once per machine:
+
+- the read-only token (`dots apps token`) must include the stride repo;
+- plug the phone in, unlock it, tap Trust;
+- store the backup password in the keyring:
+  `secret-tool store --label='iPhone backup encryption' service athlete-sync account iphone-backup`;
+- the first sync is a full backup (about 26 GB, far slower than the rest):
+  do it at home, not on the road. Later syncs take about 3 minutes.
 
 ## Layout
 
