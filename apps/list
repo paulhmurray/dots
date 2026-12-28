@@ -32,3 +32,4 @@ cadence  bundle   paulhmurray/cadence  cadence.tar.gz  cadence          pkill -x
 keel     dir      paulhmurray/keel     keel-linux.tar.gz  keel          quit Keel and open it again
 tiller   go       paulhmurray/tiller   github.com/paulhmurray/tiller/cmd/tiller  tiller  quit tiller (q) and reopen it (Super+O)
 loupe    bundle   paulhmurray/loupe    loupe.tar.gz   loupe            quit loupe and open it again (Super+I)
+stride   bundle   paulhmurray/stride   stride.tar.gz  stride           quit Stride and open it again
