@@ -1,8 +1,7 @@
 #!/usr/bin/env bash
 # Training: Stride on its own scratchpad (special:training), same shape as
-# bin/photos for loupe. Super+S shows or hides it over your work,
-# Super+Ctrl+S pulls it onto this workspace as a tile (Super+Shift+S is the
-# region screenshot).
+# bin/photos for loupe. Super+A shows or hides it over your work,
+# Super+Shift+A pulls it onto this workspace as a tile.
 #
 # Not called `stride`: that is the command this runs (installed by `dots
 # apps`), and a link of the same name in ~/.local/bin would replace it.
@@ -92,8 +91,8 @@ case "${1:-window}" in
         cat <<'USAGE'
 usage: training [command]
 
-  window   show/hide Stride over your work (default, Super+S)
-  pane     Stride as a tile on this workspace (Super+Ctrl+S)
+  window   show/hide Stride over your work (default, Super+A)
+  pane     Stride as a tile on this workspace (Super+Shift+A)
   show     bring Stride into view (never hides) — the launcher uses this
   ensure   start Stride if it is not running
 USAGE

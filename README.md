@@ -204,10 +204,10 @@ videos play only on the desktop.
 
 ## Training
 
-Stride shows workouts from Apple Health. `Super+S` shows or hides it over
-your work, `Super+Ctrl+S` makes it a tile on this workspace (`Super+Shift+S`
-stays the region screenshot); `bin/training` is the shell side, the launcher
-entry opens it the same way, and `stride view` still works from a terminal. Plug in the iPhone, unlock it, press Sync: it makes an
+Stride shows workouts from Apple Health. `Super+A` shows or hides it over
+your work, `Super+Shift+A` makes it a tile on this workspace; `bin/training`
+is the shell side, the launcher entry opens it the same way, and `stride
+view` still works from a terminal. Plug in the iPhone, unlock it, press Sync: it makes an
 encrypted backup over USB, decrypts the Health database and imports it. It
 works the same on every machine. Each one keeps its own backup and
 `stride.db` (`/data/athlete` where that exists, else `~/.local/share/stride`),
