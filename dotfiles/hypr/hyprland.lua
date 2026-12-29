@@ -218,6 +218,16 @@ hl.window_rule({
     suppress_event = "maximize",
 })
 
+-- Videos loupe plays (mpv with its own app-id). Tiled, mpv went behind the
+-- floating loupe window and looked like nothing had happened; floating, it
+-- opens on top of it, and q in mpv drops you back into loupe.
+hl.window_rule({
+    name  = "photos-video",
+    match = { class = "^(loupe-mpv)$" },
+    float = true,
+    size  = { 1400, 900 },
+})
+
 bind(mod .. " + E",         run("mail window"),              "Email — show or hide it over your work")
 bind(mod .. " + SHIFT + E", run("mail pane"),                "Email — as a tile on this workspace")
 bind(mod .. " + O",         run("tiller-window"),            "Tiller — journal, notes and goals over your work")
