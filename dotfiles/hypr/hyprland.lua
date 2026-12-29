@@ -35,9 +35,9 @@ hl.config({
         kb_layout  = "us",
         kb_options = "ctrl:nocaps",
         touchpad   = { natural_scroll = true },
-        -- The scratchpads (tiller, mail, music, news, photos) are floating windows on
-        -- special workspaces. Without this, a special workspace that holds
-        -- only floating windows swallows focus, so you cannot scroll or click
+        -- The scratchpads (tiller, mail, music, news, photos, training) are
+        -- floating windows on special workspaces. Without this, a special
+        -- workspace that holds only floating windows swallows focus, so you cannot scroll or click
         -- a browser showing underneath tiller. With it, focus follows the
         -- mouse between the two: hover the browser to read or copy, hover
         -- tiller to type.
@@ -208,6 +208,16 @@ hl.window_rule({
     suppress_event = "maximize",
 })
 
+-- Stride, training from Apple Health. Like loupe, not started at login.
+hl.window_rule({
+    name  = "training-home",
+    match = { class = [[^(app\.stride\.stride)$]] },
+    workspace = "special:training silent",
+    float = true,
+    size  = { 1440, 960 },
+    suppress_event = "maximize",
+})
+
 bind(mod .. " + E",         run("mail window"),              "Email — show or hide it over your work")
 bind(mod .. " + SHIFT + E", run("mail pane"),                "Email — as a tile on this workspace")
 bind(mod .. " + O",         run("tiller-window"),            "Tiller — journal, notes and goals over your work")
@@ -216,6 +226,8 @@ bind(mod .. " + M",         run("music window"),             "Music — Cadence 
 bind(mod .. " + SHIFT + M", run("music pane"),               "Music — as a tile on this workspace")
 bind(mod .. " + I",         run("photos window"),            "Photos — show or hide them over your work")
 bind(mod .. " + SHIFT + I", run("photos pane"),              "Photos — as a tile on this workspace")
+bind(mod .. " + S",         run("training window"),          "Stride — training, show or hide it over your work")
+bind(mod .. " + CTRL + S",  run("training pane"),            "Stride — as a tile on this workspace")
 bind(mod .. " + N",         run("news window"),              "News reader")
 bind(mod .. " + SHIFT + N", run("music next"),               "Skip to the next track")
 bind(mod .. " + SHIFT + P", run("music toggle"),             "Play or pause the music")
