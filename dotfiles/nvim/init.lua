@@ -342,8 +342,11 @@ local function org_window_opts()
   vim.opt_local.textwidth = 79
   vim.opt_local.formatoptions = "tcqjn1"
   vim.opt_local.formatlistpat = [[^\s*\(\d\+[.)]\|[-+*]\)\s\+]]
-  vim.opt_local.number = false      -- line numbers earn nothing in prose
-  vim.opt_local.relativenumber = false
+  -- Relative numbers on, as in code: 5j / 12k is the quickest way around a
+  -- chapter. Set here rather than left to the globals because this runs per
+  -- window. The hard wrap at 79 keeps a counted line equal to a screen line.
+  vim.opt_local.number = true
+  vim.opt_local.relativenumber = true
 
   -- en_au rather than plain en, so "color" is flagged and "colour" is not;
   -- both are in the one en.utf-8.spl that ships with nvim, so this needs
