@@ -224,6 +224,10 @@ Once per machine:
   `secret-tool store --label='iPhone backup encryption' service athlete-sync account iphone-backup`;
 - the first sync is a full backup (about 26 GB, far slower than the rest):
   do it at home, not on the road. Later syncs take about 3 minutes.
+- after the first sync, `stride map` for the street map under the routes:
+  it downloads OpenStreetMap's Australia file (about 1 GB, deleted
+  afterwards) and keeps the streets around each place. Run it again after
+  running somewhere new.
 
 ## Layout
 
