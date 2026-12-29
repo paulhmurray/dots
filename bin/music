@@ -5,7 +5,7 @@
 # depends on a window being open. Cadence (~/Projects/cadence, `make install`)
 # is the front-end. It lives on the special:music scratchpad, same shape as
 # bin/mail for Relay: Super+M shows or hides it over your work with the
-# search box focused, Super+Shift+M pulls it onto this workspace as a tile.
+# Now playing showing, Super+Shift+M pulls it onto this workspace as a tile.
 #
 # The bar's controls call this too, so they work with or without Cadence.
 set -euo pipefail
@@ -29,7 +29,7 @@ ensure() {
     return 1
 }
 
-# Tell Cadence something over its control pipe (`search`, `quit`). A pipe
+# Tell Cadence something over its control pipe (`home`, `search`, `quit`). A pipe
 # with no reader would block, hence the timeout.
 tell() { [ -p "$CONTROL" ] && timeout 1 sh -c "echo '$1' > '$CONTROL'" 2>/dev/null || true; }
 
@@ -70,7 +70,7 @@ start_playing() {
 case "${1:-}" in
     ensure) ensure ;;
 
-    # Super+M: show it over your work with the search box focused, or hide it.
+    # Super+M: show it over your work on Now playing (home), or hide it.
     window)
         ensure
         command -v hyprctl >/dev/null || exit 0
@@ -80,7 +80,7 @@ case "${1:-}" in
         else
             hyprctl dispatch 'hl.dsp.workspace.toggle_special("music")' >/dev/null 2>&1 || true
             hyprctl dispatch "hl.dsp.focus({ window = [[class:$CLASS]] })" >/dev/null 2>&1 || true
-            tell search
+            tell home
         fi
         ;;
 
@@ -91,7 +91,7 @@ case "${1:-}" in
         a=$(wait_addr || true); [ -n "$a" ] && park "$a"
         [ "$(shown)" = "special:music" ] || hyprctl dispatch 'hl.dsp.workspace.toggle_special("music")' >/dev/null 2>&1 || true
         hyprctl dispatch "hl.dsp.focus({ window = [[class:$CLASS]] })" >/dev/null 2>&1 || true
-        tell search
+        tell home
         ;;
 
     # Super+Shift+M: Cadence as an ordinary tile on this workspace. Super+M
@@ -133,7 +133,7 @@ case "${1:-}" in
         cat <<'EOF'
 usage: music <command>
 
-  window     show/hide Cadence over your work, search focused (Super+M)
+  window     show/hide Cadence over your work, on Now playing (Super+M)
   pane       Cadence as a tile on this workspace (Super+Shift+M)
   show       bring Cadence into view (never hides) — the launcher uses this
   ensure     start Cadence if it is not running
