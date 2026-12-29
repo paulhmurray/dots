@@ -212,7 +212,7 @@ bind(mod .. " + E",         run("mail window"),              "Email — show or 
 bind(mod .. " + SHIFT + E", run("mail pane"),                "Email — as a tile on this workspace")
 bind(mod .. " + O",         run("tiller-window"),            "Tiller — journal, notes and goals over your work")
 bind(mod .. " + SHIFT + O", run("tiller-window pane"),       "Tiller — as a tile on this workspace")
-bind(mod .. " + M",         run("music window"),             "Music — search and play, over your work")
+bind(mod .. " + M",         run("music window"),             "Music — Cadence on Now playing, over your work")
 bind(mod .. " + SHIFT + M", run("music pane"),               "Music — as a tile on this workspace")
 bind(mod .. " + I",         run("photos window"),            "Photos — show or hide them over your work")
 bind(mod .. " + SHIFT + I", run("photos pane"),              "Photos — as a tile on this workspace")

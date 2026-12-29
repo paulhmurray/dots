@@ -186,17 +186,17 @@ PanelWindow {
         }
 
         // Left-click: play/pause, or shuffle the whole library when nothing is
-        // queued. Right-click: Cadence with its search box (same as Super+M).
+        // queued. Right-click: Cadence on Now playing (same as Super+M).
         Hover {
             id: np
             acceptedButtons: Qt.LeftButton | Qt.RightButton
             label: Music.playing && Music.nowTitle !== ""
                    ? Music.nowTitle + (Music.nowArtist ? "\n" + Music.nowArtist : "")
-                     + "\n\nclick: pause   right-click: search"
+                     + "\n\nclick: pause   right-click: open Cadence"
                    : "Play (shuffles the library when nothing is queued)"
-                     + "\n\nclick: play   right-click: search"
+                     + "\n\nclick: play   right-click: open Cadence"
             onClicked: (mouse) => {
-                if (mouse.button === Qt.RightButton) Music.search();
+                if (mouse.button === Qt.RightButton) Music.open();
                 else Music.toggle();
             }
             Icon {

@@ -24,5 +24,5 @@ Singleton {
 
     function toggle()    { run(["music", "toggle"]) }
     function nextTrack() { run(["music", "next"]) }
-    function search()    { run(["music", "window"]) }
+    function open()      { run(["music", "window"]) }
 }

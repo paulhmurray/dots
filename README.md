@@ -170,7 +170,7 @@ the bar see it.
 
 Cadence is the window: a Flutter front-end with Relay's look and keys, built
 from `~/Projects/cadence` (`make install`, not packaged). `Super+M` shows or
-hides it over whatever you are doing with the search box focused;
+hides it over whatever you are doing, opened on Now playing;
 `Super+Shift+M` pulls it onto this workspace as a tile, and `Super+M` puts it
 back. Like Relay it lives on a scratchpad, so it never takes one of the nine
 workspaces. `bin/music` is the shell side: `window`, `pane`, `show`, `toggle`,
