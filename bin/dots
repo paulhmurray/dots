@@ -341,6 +341,17 @@ relink() {
         [ -e "$f" ] || continue
         ln -sfn "$f" "$HOME/.local/share/applications/$(basename "$f")"
     done
+    # Config folders, the same way: a new one in dotfiles/ (mpv, say) would
+    # otherwise reach a machine only when install.sh next runs.
+    for f in "$DOTS"/dotfiles/*/; do
+        f=${f%/}; name=$(basename "$f")
+        if [ -e "$HOME/.config/$name" ] && [ ! -L "$HOME/.config/$name" ]; then
+            echo "    left your own ~/.config/$name alone (run install.sh to replace it)"
+        elif [ "$(readlink "$HOME/.config/$name")" != "$f" ] && [ "$(readlink "$HOME/.config/$name")" != "$f/" ]; then
+            ln -sfn "$f" "$HOME/.config/$name"
+            echo "    linked ~/.config/$name"
+        fi
+    done
     # Home files are linked only where nothing real is in the way: clobbering
     # someone's actual ~/.bashrc is install.sh's decision to make, with its
     # keep-a-copy behaviour, not a background sync's.
@@ -438,7 +449,7 @@ cmd_sync() {
         case "$f" in
             packages/*|hosts/*|scripts/*|systemd/*|install.sh) needs_install=1 ;;
             theme/*)    needs_theme=1 ;;
-            dotfiles/*) needs_reload=1 ;;
+            dotfiles/*) needs_reload=1; needs_link=1 ;;
             bin/*|home/*|desktop/*) needs_link=1 ;;
         esac
     done <<<"$changed"
