@@ -1,0 +1,11 @@
+[Desktop Entry]
+Type=Application
+Name=Syncthing
+GenericName=File sync
+Comment=What is synced between your machines — opens its page at localhost:8384
+Exec=xdg-open http://localhost:8384
+Icon=folder-remote
+Terminal=false
+Categories=Network;FileTransfer;
+Keywords=sync;files;folders;laptop;
+StartupNotify=false
